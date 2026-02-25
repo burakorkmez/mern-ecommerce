@@ -1,95 +1,78 @@
 import { motion } from "framer-motion";
 import { useCartStore } from "../stores/useCartStore";
-import { Link } from "react-router-dom";
-import { MoveRight } from "lucide-react";
-import { loadStripe } from "@stripe/stripe-js";
-import axios from "../lib/axios";
-
-const stripePromise = loadStripe(
-	"pk_test_51KZYccCoOZF2UhtOwdXQl3vcizup20zqKqT9hVUIsVzsdBrhqbUI2fE0ZdEVLdZfeHjeyFXtqaNsyCJCmZWnjNZa00PzMAjlcL"
-);
+import { useNavigate } from "react-router-dom";
+import useTranslation from "../hooks/useTranslation";
+import { formatMRU } from "../lib/formatMRU";
+import { formatNumberEn } from "../lib/formatNumberEn";
 
 const OrderSummary = () => {
-	const { total, subtotal, coupon, isCouponApplied, cart } = useCartStore();
+        const { cart, total, discountedSubtotal, coupon, totalDiscountAmount, isCouponApplied } =
+                useCartStore();
+        const navigate = useNavigate();
+        const { t } = useTranslation();
 
-	const savings = subtotal - total;
-	const formattedSubtotal = subtotal.toFixed(2);
-	const formattedTotal = total.toFixed(2);
-	const formattedSavings = savings.toFixed(2);
+        const totalQuantity = cart.reduce((sum, item) => sum + item.quantity, 0);
+        const isDisabled = totalQuantity === 0;
+        const couponSavings = Math.max(
+                Number.isFinite(totalDiscountAmount) ? totalDiscountAmount : 0,
+                discountedSubtotal - total,
+                0
+        );
+        const hasCouponSavings = Boolean(coupon?.code) && couponSavings > 0 && isCouponApplied;
 
-	const handlePayment = async () => {
-		const stripe = await stripePromise;
-		const res = await axios.post("/payments/create-checkout-session", {
-			products: cart,
-			couponCode: coupon ? coupon.code : null,
-		});
+        const handleCheckout = () => {
+                if (isDisabled) return;
+                navigate("/checkout");
+        };
 
-		const session = res.data;
-		const result = await stripe.redirectToCheckout({
-			sessionId: session.id,
-		});
+        return (
+                <motion.section
+                        className='space-y-5 rounded-3xl border border-white/12 bg-white/5 p-6 text-white shadow-xl shadow-black/20'
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.5 }}
+                        dir='rtl'
+                >
+                        <h2 className='text-[clamp(1.4rem,3.2vw,1.7rem)] font-semibold text-payzone-gold text-right'>
+                                {t("cart.summary.title")}
+                        </h2>
 
-		if (result.error) {
-			console.error("Error:", result.error);
-		}
-	};
+                        <div className='space-y-3 rounded-2xl border border-white/12 bg-payzone-navy/70 p-5 text-[clamp(0.95rem,2.4vw,1rem)] text-white/80 shadow-inner'>
+                                <div className='flex items-center justify-between'>
+                                        <span>{t("cart.summary.productsCount")}</span>
+                                        <span className='text-[clamp(1.05rem,2.6vw,1.2rem)] font-semibold text-white'>
+                                                {formatNumberEn(totalQuantity)}
+                                        </span>
+                                </div>
+                                <div className='flex items-center justify-between border-t border-white/12 pt-3'>
+                                        <span>{t("cart.summary.discountedSubtotal")}</span>
+                                        <span className='text-[clamp(1.05rem,2.6vw,1.2rem)] font-semibold text-white'>
+                                                {formatMRU(discountedSubtotal)}
+                                        </span>
+                                </div>
+                                {hasCouponSavings && (
+                                        <div className='flex items-center justify-between border-t border-white/12 pt-3 text-sm text-emerald-300'>
+                                                <span>{t("cart.summary.couponSavings")}</span>
+                                                <span>-{formatMRU(couponSavings)}</span>
+                                        </div>
+                                )}
+                                <div className='flex items-center justify-between border-t border-white/12 pt-3 text-[clamp(1.1rem,2.8vw,1.3rem)] font-semibold'>
+                                        <span className='text-payzone-gold'>{t("cart.summary.grandTotal")}</span>
+                                        <span className='text-white'>{formatMRU(total)}</span>
+                                </div>
+                        </div>
 
-	return (
-		<motion.div
-			className='space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-4 shadow-sm sm:p-6'
-			initial={{ opacity: 0, y: 20 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.5 }}
-		>
-			<p className='text-xl font-semibold text-emerald-400'>Order summary</p>
-
-			<div className='space-y-4'>
-				<div className='space-y-2'>
-					<dl className='flex items-center justify-between gap-4'>
-						<dt className='text-base font-normal text-gray-300'>Original price</dt>
-						<dd className='text-base font-medium text-white'>${formattedSubtotal}</dd>
-					</dl>
-
-					{savings > 0 && (
-						<dl className='flex items-center justify-between gap-4'>
-							<dt className='text-base font-normal text-gray-300'>Savings</dt>
-							<dd className='text-base font-medium text-emerald-400'>-${formattedSavings}</dd>
-						</dl>
-					)}
-
-					{coupon && isCouponApplied && (
-						<dl className='flex items-center justify-between gap-4'>
-							<dt className='text-base font-normal text-gray-300'>Coupon ({coupon.code})</dt>
-							<dd className='text-base font-medium text-emerald-400'>-{coupon.discountPercentage}%</dd>
-						</dl>
-					)}
-					<dl className='flex items-center justify-between gap-4 border-t border-gray-600 pt-2'>
-						<dt className='text-base font-bold text-white'>Total</dt>
-						<dd className='text-base font-bold text-emerald-400'>${formattedTotal}</dd>
-					</dl>
-				</div>
-
-				<motion.button
-					className='flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300'
-					whileHover={{ scale: 1.05 }}
-					whileTap={{ scale: 0.95 }}
-					onClick={handlePayment}
-				>
-					Proceed to Checkout
-				</motion.button>
-
-				<div className='flex items-center justify-center gap-2'>
-					<span className='text-sm font-normal text-gray-400'>or</span>
-					<Link
-						to='/'
-						className='inline-flex items-center gap-2 text-sm font-medium text-emerald-400 underline hover:text-emerald-300 hover:no-underline'
-					>
-						Continue Shopping
-						<MoveRight size={16} />
-					</Link>
-				</div>
-			</div>
-		</motion.div>
-	);
+                        <motion.button
+                                type='button'
+                                className='w-full rounded-full bg-payzone-gold px-6 py-3 text-sm font-semibold text-payzone-navy transition-colors duration-300 hover:bg-[#b8873d] focus:outline-none focus-visible:ring-2 focus-visible:ring-payzone-gold focus-visible:ring-offset-2 focus-visible:ring-offset-payzone-navy disabled:cursor-not-allowed disabled:opacity-60 md:w-1/2 md:self-end'
+                                whileHover={isDisabled ? undefined : { scale: 1.02 }}
+                                whileTap={isDisabled ? undefined : { scale: 0.97 }}
+                                onClick={handleCheckout}
+                                disabled={isDisabled}
+                        >
+                                {t("cart.summary.proceed")}
+                        </motion.button>
+                </motion.section>
+        );
 };
 export default OrderSummary;

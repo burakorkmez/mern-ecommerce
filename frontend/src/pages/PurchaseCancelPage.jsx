@@ -1,43 +1,40 @@
 import { XCircle, ArrowLeft } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import useTranslation from "../hooks/useTranslation";
 
 const PurchaseCancelPage = () => {
-	return (
-		<div className='min-h-screen flex items-center justify-center px-4'>
-			<motion.div
-				initial={{ opacity: 0, y: 20 }}
-				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.5 }}
-				className='max-w-md w-full bg-gray-800 rounded-lg shadow-xl overflow-hidden relative z-10'
-			>
-				<div className='p-6 sm:p-8'>
-					<div className='flex justify-center'>
-						<XCircle className='text-red-500 w-16 h-16 mb-4' />
-					</div>
-					<h1 className='text-2xl sm:text-3xl font-bold text-center text-red-500 mb-2'>Purchase Cancelled</h1>
-					<p className='text-gray-300 text-center mb-6'>
-						Your order has been cancelled. No charges have been made.
-					</p>
-					<div className='bg-gray-700 rounded-lg p-4 mb-6'>
-						<p className='text-sm text-gray-400 text-center'>
-							If you encountered any issues during the checkout process, please don&apos;t hesitate to
-							contact our support team.
-						</p>
-					</div>
-					<div className='space-y-4'>
-						<Link
-							to={"/"}
-							className='w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center'
-						>
-							<ArrowLeft className='mr-2' size={18} />
-							Return to Shop
-						</Link>
-					</div>
-				</div>
-			</motion.div>
-		</div>
-	);
+        const { t } = useTranslation();
+        return (
+                <div className='flex min-h-screen items-center justify-center px-4'>
+                        <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5 }}
+                                className='relative z-10 w-full max-w-md overflow-hidden rounded-xl border border-payzone-indigo/40 bg-white/5 p-6 shadow-2xl sm:p-8'
+                        >
+                                <div className='flex justify-center'>
+                                        <XCircle className='mb-4 h-16 w-16 text-payzone-indigo' />
+                                </div>
+                                <h1 className='mb-2 text-center text-2xl font-bold text-white sm:text-3xl'>
+                                        {t("purchase.cancel.title")}
+                                </h1>
+                                <p className='mb-6 text-center text-white/80'>{t("purchase.cancel.message")}</p>
+                                <div className='mb-6 rounded-lg border border-payzone-indigo/40 bg-payzone-navy/60 p-4'>
+                                        <p className='text-center text-sm text-white/70'>{t("purchase.cancel.help")}</p>
+                                </div>
+                                <div className='space-y-4'>
+                                        <Link
+                                                to={'/'}
+                                                className='flex w-full items-center justify-center gap-2 rounded-lg bg-payzone-gold px-4 py-2 font-bold text-payzone-navy transition duration-300 hover:bg-[#b8873d]'
+                                        >
+                                                <ArrowLeft size={18} />
+                                                {t("purchase.cancel.button")}
+                                        </Link>
+                                </div>
+                        </motion.div>
+                </div>
+        );
 };
 
 export default PurchaseCancelPage;

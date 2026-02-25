@@ -5,14 +5,12 @@
 [Video Tutorial on Youtube](https://youtu.be/sX57TLIPNx8)
 
 About This Course:
-
+test
 -   🚀 Project Setup
 -   🗄️ MongoDB & Redis Integration
--   💳 Stripe Payment Setup
 -   🔐 Robust Authentication System
 -   🔑 JWT with Refresh/Access Tokens
 -   📝 User Signup & Login
--   🛒 E-Commerce Core
 -   📦 Product & Category Management
 -   🛍️ Shopping Cart Functionality
 -   💰 Checkout with Stripe
@@ -24,9 +22,10 @@ About This Course:
 -   🔒 Security
 -   🛡️ Data Protection
 -   🚀Caching with Redis
--   ⌛ And a lot more...
+-   ⌛ And a lot more..
 
 ### Setup .env file
+
 
 ```bash
 PORT=5000

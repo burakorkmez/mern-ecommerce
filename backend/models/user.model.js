@@ -16,9 +16,23 @@ const userSchema = new mongoose.Schema(
 		},
 		password: {
 			type: String,
-			required: [true, "Password is required"],
 			minlength: [6, "Password must be at least 6 characters long"],
 		},
+		googleId: {
+			type: String,
+			unique: true,
+			sparse: true,
+		},
+		isVerified: {
+			type: Boolean,
+			default: false,
+		},
+		verificationToken: String,
+		verificationTokenExpiresAt: Date,
+		resetPasswordToken: String,
+		resetPasswordExpiresAt: Date,
+		resetPasswordCode: String,
+		resetPasswordExpires: Date,
 		cartItems: [
 			{
 				quantity: {

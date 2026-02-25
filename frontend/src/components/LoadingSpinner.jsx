@@ -1,13 +1,16 @@
+import useTranslation from "../hooks/useTranslation";
+
 const LoadingSpinner = () => {
-	return (
-		<div className='flex items-center justify-center min-h-screen bg-gray-900'>
-			<div className='relative'>
-				<div className='w-20 h-20 border-emerald-200 border-2 rounded-full' />
-				<div className='w-20 h-20 border-emerald-500 border-t-2 animate-spin rounded-full absolute left-0 top-0' />
-				<div className='sr-only'>Loading</div>
-			</div>
-		</div>
-	);
+        const { t } = useTranslation();
+        return (
+                <div className='flex min-h-screen items-center justify-center bg-payzone-navy'>
+                        <div className='relative'>
+                                <div className='h-20 w-20 rounded-full border-2 border-payzone-indigo/30' />
+                                <div className='absolute left-0 top-0 h-20 w-20 animate-spin rounded-full border-t-2 border-payzone-gold' />
+                                <div className='sr-only'>{t("common.loading")}</div>
+                        </div>
+                </div>
+        );
 };
 
 export default LoadingSpinner;

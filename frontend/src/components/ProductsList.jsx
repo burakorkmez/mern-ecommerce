@@ -1,102 +1,123 @@
 import { motion } from "framer-motion";
-import { Trash, Star } from "lucide-react";
+import PropTypes from "prop-types";
+import { Trash, Edit3, ExternalLink } from "lucide-react";
+import useTranslation from "../hooks/useTranslation";
 import { useProductStore } from "../stores/useProductStore";
 
-const ProductsList = () => {
-	const { deleteProduct, toggleFeaturedProduct, products } = useProductStore();
+const ProductsList = ({ onEdit }) => {
+        const { deleteProduct, products, setSelectedProduct } = useProductStore();
+        const { t } = useTranslation();
 
-	console.log("products", products);
+        const handleEdit = (product) => {
+                const confirmed = globalThis.window?.confirm(
+                        t("admin.productsTable.confirmations.edit", { name: product.name })
+                );
 
-	return (
-		<motion.div
-			className='bg-gray-800 shadow-lg rounded-lg overflow-hidden max-w-4xl mx-auto'
-			initial={{ opacity: 0, y: 20 }}
-			animate={{ opacity: 1, y: 0 }}
-			transition={{ duration: 0.8 }}
-		>
-			<table className=' min-w-full divide-y divide-gray-700'>
-				<thead className='bg-gray-700'>
-					<tr>
-						<th
-							scope='col'
-							className='px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider'
-						>
-							Product
-						</th>
-						<th
-							scope='col'
-							className='px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider'
-						>
-							Price
-						</th>
-						<th
-							scope='col'
-							className='px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider'
-						>
-							Category
-						</th>
+                if (!confirmed) return;
 
-						<th
-							scope='col'
-							className='px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider'
-						>
-							Featured
-						</th>
-						<th
-							scope='col'
-							className='px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider'
-						>
-							Actions
-						</th>
-					</tr>
-				</thead>
+                setSelectedProduct(product);
+                if (typeof onEdit === "function") {
+                        onEdit();
+                }
+        };
 
-				<tbody className='bg-gray-800 divide-y divide-gray-700'>
-					{products?.map((product) => (
-						<tr key={product._id} className='hover:bg-gray-700'>
-							<td className='px-6 py-4 whitespace-nowrap'>
-								<div className='flex items-center'>
-									<div className='flex-shrink-0 h-10 w-10'>
-										<img
-											className='h-10 w-10 rounded-full object-cover'
-											src={product.image}
-											alt={product.name}
-										/>
-									</div>
-									<div className='ml-4'>
-										<div className='text-sm font-medium text-white'>{product.name}</div>
-									</div>
-								</div>
-							</td>
-							<td className='px-6 py-4 whitespace-nowrap'>
-								<div className='text-sm text-gray-300'>${product.price.toFixed(2)}</div>
-							</td>
-							<td className='px-6 py-4 whitespace-nowrap'>
-								<div className='text-sm text-gray-300'>{product.category}</div>
-							</td>
-							<td className='px-6 py-4 whitespace-nowrap'>
-								<button
-									onClick={() => toggleFeaturedProduct(product._id)}
-									className={`p-1 rounded-full ${
-										product.isFeatured ? "bg-yellow-400 text-gray-900" : "bg-gray-600 text-gray-300"
-									} hover:bg-yellow-500 transition-colors duration-200`}
-								>
-									<Star className='h-5 w-5' />
-								</button>
-							</td>
-							<td className='px-6 py-4 whitespace-nowrap text-sm font-medium'>
-								<button
-									onClick={() => deleteProduct(product._id)}
-									className='text-red-400 hover:text-red-300'
-								>
-									<Trash className='h-5 w-5' />
-								</button>
-							</td>
-						</tr>
-					))}
-				</tbody>
-			</table>
-		</motion.div>
-	);
+        const handleDelete = (product) => {
+                const confirmed = globalThis.window?.confirm(
+                        t("admin.productsTable.confirmations.delete", { name: product.name })
+                );
+
+                if (!confirmed) return;
+
+                deleteProduct(product._id);
+        };
+
+        return (
+                <motion.div
+                        className='mx-auto max-w-4xl rounded-xl border border-payzone-indigo/40 bg-white/5 shadow-lg'
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8 }}
+                >
+                        <div className='overflow-x-auto'>
+                                <table className='min-w-full divide-y divide-white/10'>
+                                <thead className='bg-payzone-navy/80'>
+                                        <tr>
+                                                {[
+                                                        t("admin.productsTable.headers.project"),
+                                                        t("admin.productsTable.headers.link"),
+                                                        t("admin.productsTable.headers.images"),
+                                                        t("admin.productsTable.headers.actions"),
+                                                ].map((heading) => (
+                                                        <th
+                                                                key={heading}
+                                                                scope='col'
+                                                                className='px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-white/70'
+                                                        >
+                                                                {heading}
+                                                        </th>
+                                                ))}
+                                        </tr>
+                                </thead>
+
+                                <tbody className='divide-y divide-white/10 bg-white/5'>
+                                        {products?.map((product) => (
+                                                <tr key={product._id} className='transition-colors duration-200 hover:bg-payzone-navy/40'>
+                                                        <td className='whitespace-nowrap px-6 py-4'>
+                                                                <div className='flex items-center gap-3'>
+                                                                        <div className='h-10 w-10 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-payzone-indigo/40'>
+                                                                                <img className='h-full w-full object-cover' src={product.image} alt={product.name} />
+                                                                        </div>
+                                                                        <div>
+                                                                                <div className='text-sm font-medium text-white'>{product.name}</div>
+                                                                        </div>
+                                                                </div>
+                                                        </td>
+                                                        <td className='whitespace-nowrap px-6 py-4'>
+                                                                {product.projectUrl ? (
+                                                                        <a
+                                                                                href={product.projectUrl}
+                                                                                target='_blank'
+                                                                                rel='noreferrer'
+                                                                                className='inline-flex items-center gap-2 text-sm text-payzone-gold hover:text-white'
+                                                                        >
+                                                                                {t("admin.productsTable.actions.open")}
+                                                                                <ExternalLink className='h-4 w-4' />
+                                                                        </a>
+                                                                ) : (
+                                                                        <span className='text-sm text-white/60'>—</span>
+                                                                )}
+                                                        </td>
+                                                        <td className='whitespace-nowrap px-6 py-4'>
+                                                                <span className='text-sm text-white/70'>
+                                                                        {Array.isArray(product.images) ? product.images.length : 0}
+                                                                </span>
+                                                        </td>
+                                                        <td className='whitespace-nowrap px-6 py-4 text-sm font-medium'>
+                                                                <div className='flex items-center justify-end gap-4'>
+                                                                        <button
+                                                                                onClick={() => handleEdit(product)}
+                                                                                className='inline-flex items-center text-white/80 transition-colors duration-200 hover:text-payzone-gold'
+                                                                        >
+                                                                                <Edit3 className='h-5 w-5' />
+                                                                        </button>
+                                                                        <button
+                                                                                onClick={() => handleDelete(product)}
+                                                                                className='text-red-400 transition-colors duration-200 hover:text-red-300'
+                                                                        >
+                                                                                <Trash className='h-5 w-5' />
+                                                                        </button>
+                                                                </div>
+                                                        </td>
+                                                </tr>
+                                        ))}
+                                </tbody>
+                                </table>
+                        </div>
+                </motion.div>
+        );
 };
 export default ProductsList;
+
+ProductsList.propTypes = {
+        onEdit: PropTypes.func,
+};

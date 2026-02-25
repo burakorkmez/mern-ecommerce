@@ -4,62 +4,116 @@ import HomePage from "./pages/HomePage";
 import SignUpPage from "./pages/SignUpPage";
 import LoginPage from "./pages/LoginPage";
 import AdminPage from "./pages/AdminPage";
-import CategoryPage from "./pages/CategoryPage";
+import ServicesPage from "./pages/ServicesPage";
+import ServiceSuccessPage from "./pages/ServiceSuccessPage";
+import ServiceCancelPage from "./pages/ServiceCancelPage";
+import SubscriptionSuccessPage from "./pages/SubscriptionSuccessPage";
+import SubscriptionCancelPage from "./pages/SubscriptionCancelPage";
+import SubscriptionManagePage from "./pages/SubscriptionManagePage";
+import PrivacyPage from "./pages/PrivacyPage";
+import RefundPolicyPage from "./pages/RefundPolicyPage";
+import EmailVerificationPage from "./pages/EmailVerificationPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import WhatsAppButton from "./components/WhatsAppButton";
 import { Toaster } from "react-hot-toast";
 import { useUserStore } from "./stores/useUserStore";
 import { useEffect } from "react";
 import LoadingSpinner from "./components/LoadingSpinner";
-import CartPage from "./pages/CartPage";
-import { useCartStore } from "./stores/useCartStore";
-import PurchaseSuccessPage from "./pages/PurchaseSuccessPage";
-import PurchaseCancelPage from "./pages/PurchaseCancelPage";
+import { SALES_WHATSAPP_URL } from "./lib/whatsapp";
 
 function App() {
-	const { user, checkAuth, checkingAuth } = useUserStore();
-	const { getCartItems } = useCartStore();
+	const user = useUserStore((state) => state.user);
+	const checkAuth = useUserStore((state) => state.checkAuth);
+	const checkingAuth = useUserStore((state) => state.checkingAuth);
+	const contactFeePaid = useUserStore((state) => state.contactFeePaid);
+	const checkingContactFee = useUserStore((state) => state.checkingContactFee);
+	const fetchContactFeeStatus = useUserStore((state) => state.fetchContactFeeStatus);
+
 	useEffect(() => {
 		checkAuth();
 	}, [checkAuth]);
 
 	useEffect(() => {
-		if (!user) return;
+		if (user && !user.hasServices) {
+			fetchContactFeeStatus();
+		}
+	}, [fetchContactFeeStatus, user]);
 
-		getCartItems();
-	}, [getCartItems, user]);
+	if (checkingAuth) {
+		return <LoadingSpinner />;
+	}
 
-	if (checkingAuth) return <LoadingSpinner />;
+	// Redirect unverified users to email verification page
+	if (user && !user.isVerified) {
+		return (
+			<div className='relative min-h-screen text-payzone-white'>
+				<div className='relative z-50'>
+					<Navbar />
+					<Routes>
+						<Route path='/verify-email' element={<EmailVerificationPage />} />
+						<Route path='*' element={<Navigate to='/verify-email' />} />
+					</Routes>
+				</div>
+				<Toaster />
+				<Footer />
+			</div>
+		);
+	}
+
+	const canAccessServices = Boolean(user?.hasServices || contactFeePaid);
+	const servicesRoute = user
+		? user.hasServices
+			? <ServicesPage />
+			: checkingContactFee
+				? <LoadingSpinner />
+				: canAccessServices
+					? <ServicesPage />
+					: <Navigate to='/' />
+		: <Navigate to='/login' />;
+	const manageSubscriptionRoute = user
+		? user.hasServices
+			? <SubscriptionManagePage />
+			: <Navigate to='/' />
+		: <Navigate to='/login' />;
 
 	return (
-		<div className='min-h-screen bg-gray-900 text-white relative overflow-hidden'>
-			{/* Background gradient */}
-			<div className='absolute inset-0 overflow-hidden'>
-				<div className='absolute inset-0'>
-					<div className='absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.3)_0%,rgba(10,80,60,0.2)_45%,rgba(0,0,0,0.1)_100%)]' />
-				</div>
-			</div>
-
-			<div className='relative z-50 pt-20'>
+		<div className='relative min-h-screen text-payzone-white'>
+			<div className='relative z-50'>
 				<Navbar />
 				<Routes>
 					<Route path='/' element={<HomePage />} />
+					<Route path='/our-work' element={<Navigate to='/' replace />} />
+					<Route path='/services/success' element={<ServiceSuccessPage />} />
+					<Route path='/services/cancel' element={<ServiceCancelPage />} />
+					<Route path='/subscription/success' element={<SubscriptionSuccessPage />} />
+					<Route path='/subscription/cancel' element={<SubscriptionCancelPage />} />
+					<Route path='/subscription/manage/:serviceId' element={manageSubscriptionRoute} />
 					<Route path='/signup' element={!user ? <SignUpPage /> : <Navigate to='/' />} />
 					<Route path='/login' element={!user ? <LoginPage /> : <Navigate to='/' />} />
+					<Route path='/forgot-password' element={!user ? <ForgotPasswordPage /> : <Navigate to='/' />} />
+					<Route path='/reset-password' element={!user ? <ResetPasswordPage /> : <Navigate to='/' />} />
+					<Route path='/my-services' element={servicesRoute} />
+					<Route path='/privacy' element={<PrivacyPage />} />
+					<Route path='/refund-policy' element={<RefundPolicyPage />} />
+					<Route path='/verify-email' element={<EmailVerificationPage />} />
 					<Route
 						path='/secret-dashboard'
 						element={user?.role === "admin" ? <AdminPage /> : <Navigate to='/login' />}
 					/>
-					<Route path='/category/:category' element={<CategoryPage />} />
-					<Route path='/cart' element={user ? <CartPage /> : <Navigate to='/login' />} />
-					<Route
-						path='/purchase-success'
-						element={user ? <PurchaseSuccessPage /> : <Navigate to='/login' />}
-					/>
-					<Route path='/purchase-cancel' element={user ? <PurchaseCancelPage /> : <Navigate to='/login' />} />
 				</Routes>
 			</div>
 			<Toaster />
+			<WhatsAppButton
+				floating
+				isUnlocked
+				whatsappLink={SALES_WHATSAPP_URL}
+				unlockedLabel="واتساب"
+			/>
+			<Footer />
 		</div>
 	);
 }
